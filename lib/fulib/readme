@@ -1,0 +1,2 @@
+The actual RT solver equations: qfts, qftsts, rapradgw_qftsts, qfti, and qftisf are external subroutines/functions called from solver_configuration—not written out in full inside rad_multi_200511.f90.
+misc_200511.f

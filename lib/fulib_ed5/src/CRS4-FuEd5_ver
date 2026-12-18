@@ -1,0 +1,496 @@
+v1: remove iq1 and iq2, and get the table value directly from input Q
+    typo for calculating tg (O3 bands) is corrected
+
+     dz based on Tv (org)
+
+v2:  attempt to interpolate table over T, p, and Q
+
+     dz based on Tv (org)
+
+v3 : linear interpol (v2) + dz based on rho
+
+
+v4 : back to log(Q) vs log(Table) and + dz based on rho
+
+
+v5 : Minor correction. Flexible nQ. 
+
+
+v6: ff_pseudoi_v6_no_truc_p.f90
+    In earlier versions, p was truncated and this value was after that.
+
+v7 : o3 cross section is not used anymore (it can be problematic for low o3 concentration and o2 abs gets significant).
+   Therefore, for o3 bands, the same approach is used (mixing ratio)
+
+v8 :  interpolation of log(Table) over log(T) as well.
+
+
+v9: going back to dz caclulations based on Tv (instead of rho)
+
+
+v10: dz based on rho
+     use ff_lw_klut_v1_nq_flex.f90 instead of ff_lw_klut_v0_org.f90 (stratq subroutine changed in assigning qmin)
+     Also print statement is slightly changed in this ff_lw_klut_v1_nq_flex.f90.
+
+     use the same format for sw and lw flux output.
+     assign pts from the temperature at the lowest level.
+     (use /src/ckdmip/ed5_main_ckdmip_v2_pts.f90
+
+v11: dz based on rho
+     use ff_lw_klut_v2_log_interp.f90
+     use log interpolation over T,P,CO2, along with Table value and Q (and other ch4 and o3, which is handled in pseudoi).
+
+     also qbar limit in sw_klut.f90 (ff_sw_klut_v9_no_qbar_limit.f90)
+   
+     use ff_print_v1_nswbands.f90 to prevent errors when nswbands is large
+
+v12: linear again
+
+
+
+v13: dz based on rho (ff_thicks_v3_dz_recal.f90)
+     
+
+    :use ff_lw_klut_v1_nq_flex.f90 instead of ff_lw_klut_v0_org.f90 (stratq subroutine changed in assigning qmin)
+     Also print statement is slightly changed in this ff_lw_klut_v1_nq_flex.f90.
+
+    :use the same format for sw and lw flux output.
+     assign pts from the temperature at the lowest level.
+     (use /src/ckdmip/ed5_main_ckdmip_v2_pts.f90
+
+    : use  ff_pseudoi_v9_all_log_var_but_lin_over_p.f90
+     (o3 amount [3,nP] is interpolated for the given p, linear scale.
+      once min/mean/meax is derived for the given p, then log scale is used to get the interpolation index.
+
+    :ff_sw_klut_v9_no_qbar_limit.f90
+    : ff_print_v1_nswbands.f90
+    :ff_combined_config_v5_larger_nk_flex_nQ.f90
+    : ff_fu_sw_solver_v5
+    : ff_input_v9_maxband.f90,ff_lw_aerosol_v9_maxband.f90,ff_output_v9_maxband.f90
+    : ff_lw_klut_v2_log_interp.f90
+    : ff_lw_solver_v1_ur.f90
+    :  ff_print_v1_nswbands.f90
+    : ff_sw_rt_v1_sh.f90
+
+v14:  ff_clouds.f90
+      ff_combined_config_v6_nP_flx.f90 (************** New)
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units.f90
+      ff_generic_lut.f90
+       ff_input_v9_maxband.f90
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v3_p_flex.f90 (***************** New)
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex.f90
+       ff_rayle.f90
+       ff_rt.f90
+       ff_sw_klut_v10_p_flex.f90 (***************** New)
+       ff_sw_rt_v1_sh.f90
+       ff_thicks_v3_dz_recal.f90
+       ff_zjin.f90
+
+v15:  (linear test of v14 ---- only for testing)
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units.f90
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v3_p_flex_lin.f90  (************** New)
+      ff_lw_rt.f90 
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90   (************** New)
+      ff_rayle.f90
+      ff_rt.f90
+      ff_sw_klut_v10_p_flex_lin.f90  (************** New)
+       ff_sw_rt_v1_sh.f90
+     ff_thicks_v3_dz_recal.f90
+     ff_zjin.f90
+    
+      
+v16:  Better indexing of re or de (but the resolution is very fine so it would not matter too much)
+      For ice+sw calculation, f scaling (0.5/omega) is applied     
+      ff_clouds_v2_findloc.f90  (************** New)!implement forward truncation, better indexing
+      ff_combined_config_v6_nP_flx.f90 
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units.f90
+      ff_generic_lut.f90
+       ff_input_v9_maxband.f90
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v3_p_flex.f90 
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex.f90
+       ff_rayle.f90
+       ff_rt.f90
+       ff_sw_klut_v10_p_flex.f90 
+       ff_sw_rt_v1_sh.f90
+       ff_thicks_v3_dz_recal.f90
+       ff_zjin.f90
+      
+      
+v17: increase ssamax
+      ff_clouds_v2_findloc.f90  
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units.f90
+      ff_generic_lut.f90
+      ff_input_v11_ssamax.f90 !************(new) increase ssamax from 0.99995  to 0.9999999 *****
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v3_p_flex.f90
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex.f90
+       ff_rayle.f90
+       ff_rt.f90
+       ff_sw_klut_v10_p_flex.f90
+       ff_sw_rt_v1_sh.f90
+       ff_thicks_v3_dz_recal.f90
+       ff_zjin.f90
+
+v17-test-pseudo-linP: all log scale for interpolation, but for getting o3 [min,mean,max] for the given pressure, linear scale is used.
+
+      ff_clouds_v2_findloc.f90
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units.f90
+      ff_generic_lut.f90
+      ff_input_v11_ssamax.f90 
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v3_p_flex.f90
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_all_log_var_but_lin_over_p.f90 !******* new
+       ff_rayle.f90
+       ff_rt.f90
+       ff_sw_klut_v10_p_flex.f90
+       ff_sw_rt_v1_sh.f90
+       ff_thicks_v3_dz_recal.f90
+       ff_zjin.f90
+
+v17-test-everything linear
+
+      ff_clouds_v2_findloc.f90
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units.f90
+      ff_generic_lut.f90
+      ff_input_v11_ssamax.f90
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v3_p_flex_lin.f90 ! ******linear
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90 !***** linear
+       ff_rayle.f90
+       ff_rt.f90
+       ff_sw_klut_v10_p_flex_lin.f90  !*** linear
+       ff_sw_rt_v1_sh.f90
+       ff_thicks_v3_dz_recal.f90
+       ff_zjin.f90
+
+v18-test-xsec-lin (extinction per air molecule)
+      ff_clouds_v2_findloc.f90
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air.f90!*** linear
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v4_xsec_lin.f90 ********* linear, xsec
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90 !***** linear
+      ff_rayle.f90
+      ff_rt.f90
+      ff_sw_klut_v11_xsec_lin.f90 ! **** lienar, xsec
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+    
+v18-test-xsec-log-pseudo-linP
+      ff_clouds_v2_findloc.f90
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air.f90!*** linear
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v4_xsec_log.f90 ********* log, xsec
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_all_log_var_but_lin_over_p.f90 *****log, but conc linearly over p
+      ff_rayle.f90
+      ff_rt.f90
+      ff_sw_klut_v11_xsec_log.f90 ! **** log, xsec
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+ 
+
+v18-test-xsec-lin-ray (extinction per air molecule, ray is from hybrid from dp and p*dlnp)
+      ff_clouds_v2_findloc.f90
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air.f90!*** linear
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90 !***** linear
+      ff_rayle_v2_dp_cor.f90 *********** new rayleigh for small p
+      ff_rt.f90
+      ff_sw_klut_v11_xsec_lin.f90 ! **** lienar, xsec
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+
+v18-test-xsec-lin-ray2 (extinction per air molecule, ray2 is from dp)
+      ff_clouds_v2_findloc.f90
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air.f90!*** linear
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v4_xsec_lin.f90 ********* linear, xsec
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90 !***** linear
+      ff_rayle_v2_dp_cor.f90 *********** new rayleigh for small p
+      ff_rt.f90
+      ff_sw_klut_v11_xsec_lin.f90 ! **** lienar, xsec
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+
+v18-test-xsec-lin-ray3 (rayleigh scattering like SBDART-dz coord)
+      ff_clouds_v2_findloc.f90
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air.f90
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v4_xsec_lin.f90 
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90 
+      ff_rayle_v3_sbdart.f90 *** SBDART-like rayleigh (dz coord)
+      ff_rt.f90
+      ff_sw_klut_v11_xsec_lin.f90 
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+
+v18-test-xsec-lin-ray2-delM  (delM or nodelM treats ice delM scaling in better way. Also scat is interpolated over size)
+      ff_clouds_v3_delM_cor.f90 ********************
+      ff_combined_config_v6_nP_flx.f90
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air.f90
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v4_xsec_lin.f90
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90
+      ff_rayle_v2_dp_cor.f90 *********** new rayleigh for small p
+      ff_rt.f90
+      ff_sw_klut_v11_xsec_lin.f90
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+
+v19 - PF - test-xsec-lin-ray2-delM  (delM or nodelM treats ice delM scaling in better way. Also scat is interpolated over size)
+      ff_clouds_v4_delM_PF.f90 ****** PF input
+      ff_combined_config_v7_PF.f90 ********** PF input
+      ff_combine_scat.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air.f90
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v4_xsec_lin.f90 
+      ff_lw_rt.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90 
+      ff_rayle_v2_dp_cor.f90 
+      ff_rt.f90
+      ff_sw_klut_v11_xsec_lin.f90 
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+
+!---------------------------------------
+v20 - ray-g-PF - test-xsec-lin-ray2-nodelM 
+;(delM or nodelM treats ice delM scaling in better way. Also scat is interpolated over size)
+!---------------------------------------
+      ff_clouds_v4_nodelM_PF.f90 
+      ff_combined_config_v8_ray_g.f90 **********rayleigh_g
+      ff_combine_scat_v1_wc2_fixed.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air.f90
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v4_xsec_lin.f90
+      ff_lw_rt_v2_ray_g.f90 *****************rayleigh_g
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90
+      ff_rayle_v4_dp_ray_g.f90 ********* we adopt v2_dp , along with rayleigh_g
+      ff_rt.f90
+      ff_sw_klut_v11_xsec_lin.f90
+      ff_sw_rt_v2_ray_g.f90 *************rayleigh_g
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+
+!---------------------------------------
+v21- consider xsec per molecule instead of kext for the vertical integration
+v21-test_xsec-mole-lin-ray4-nodelM (ray4 is ray-g)
+!---------------------------------------
+      ff_clouds_v4_nodelM_PF.f90
+      ff_combined_config_v8_ray_g.f90 
+      ff_combine_scat_v1_wc2_fixed.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air_molecule.f90 ********* xsec per molecule
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v5_xsec_molecule_lin.f90 ******* xsec per molecule
+      ff_lw_rt_v2_ray_g.f90
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90
+      ff_rayle_v4_dp_ray_g.f90
+      ff_rt.f90
+      ff_sw_klut_v12_xsec_lin_molecule.f90 ******* xsec per molecule
+      ff_sw_rt_v2_ray_g.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+
+;!---------------------------------------
+v21- consider xsec per molecule instead of kext for the vertical integration
+v21-test_xsec-mole-lin-ray5-nodelM
+!---------------------------------------
+      ff_clouds_v4_nodelM_PF.f90
+      ff_combined_config_v7_PF.f90
+      ff_combine_scat_v1_wc2_fixed.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air_molecule.f90 ********* xsec per molecule
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v5_xsec_molecule_lin.f90 ******* xsec per molecule
+      ff_lw_rt_v0
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90
+      ff_rayle_v5_ray_Bucholtz.f90
+      ff_rt.f90
+      ff_sw_klut_v12_xsec_lin_molecule.f90 ******* xsec per molecule
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+;!---------------------------------------
+v21- consider xsec per molecule instead of kext for the vertical integration
+v21-test_xsec-mole-lin-ray2-nodelM
+!---------------------------------------
+      ff_clouds_v4_nodelM_PF.f90
+      ff_combined_config_v7_PF.f90
+      ff_combine_scat_v1_wc2_fixed.f90
+      ff_extras.f90
+      ff_fu_sw_solver_v5.f90
+      ff_gas_units_v2_xsec_air_molecule.f90 ********* xsec per molecule
+      ff_generic_lut.f90
+      ff_input_v9_maxband.f90 ! we restore the lower ssa
+      ff_lw_aerosol_v9_maxband.f90
+      ff_lw_klut_v5_xsec_molecule_lin.f90 ******* xsec per molecule
+      ff_lw_rt_v0
+      ff_lw_solver_v1_ur.f90
+      ff_output_v9_maxband.f90
+      ff_print_v1_nswbands.f90
+      ff_pseudoi_v10_p_flex_lin.f90
+      ff_rayle_v2_dp_cor.f90
+      ff_rt.f90
+      ff_sw_klut_v12_xsec_lin_molecule.f90 ******* xsec per molecule
+      ff_sw_rt_v1_sh.f90
+      ff_thicks_v3_dz_recal.f90
+      ff_zjin.f90
+
+
+!------------------
+Therefore, "loSSAmax" ver refers to the original cap of 0.99995 instead of 0.9999999 using ff_input_v9_maxband.f90.
+      (Note that the larger ssamax caused NaN for very thin clouds for ff_input_v11_ssamax.f90
+      Therefore, we decided to go back to ff_input_v9_maxband.f90)
+!------------------
+ 'delM' includes 1) interpolation over de/re and 2) delta scaling with x4
+ 'nodelM' includes  1) interpolation over de/re and 2) no delta scaling
+!------------------
+ ff_clouds_v2_findloc.f90  : closest re and de bin. Ed4 f approach (SW ice with f factor from Fu's formula).
+ ff_clouds_v3_nodelM.f90   : interpolation of scat prop over de/re. no delta-scaling
+ ff_clouds_v3_delM_cor.f90 : interpolation of scat prop over de/re. new delta-4-stream scaling for ice/wat SW. Not delta scaling for LW.
+ ff_clouds_v4_delM_PF.f90       : interpolation of scat prop over de/re. new delta-4-stream scaling for ice/wat SW. Not delta scaling for LW. PF is from actual data
+
+Note that "adjust4" and "adjust2" are already included in sw_solver and lw_solver for delta scaling,
+no_delM should be used (even if delM is used, it has little impact)
+!------------------

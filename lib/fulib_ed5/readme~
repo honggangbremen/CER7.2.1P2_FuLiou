@@ -1,0 +1,34 @@
+In ED5, jlut is a shared structure containing the inputs and output for the Jin surface-albedo lookup.
+
+READ_Flex_Configration
+- reads the ocean, snow and ice LUTs from the ED5 HDF configuration.
+
+zjlut_init
+- prepares those tables and allocates jlut%specalb for the configured number of shortwave bands.
+
+Set jlut%mode and its inputs, then call jin_all_luts:
+Mode	Inputs
+water	chlor, wind, u0, tau
+snow	soot, snowradius, u0, tau
+ice	u0, tau, tice, aice
+
+jin_all_luts selects the matching table, interpolates each band, and stores the result in jlut%specalb.
+jin_all_luts initializes the LUTs automatically on its first call, 
+but if SYNI writes jlut%specalb before that call, initialize explicitly once after reading the configuration. The output is shared: each lookup replaces its previous values.
+
+
+
+
+spec_data%SWDN is a 4D spectral downward-flux table indexed by (band_32, PW, SFC, MU) (or whatever axis order dimsizes(1:4) defines in the HDF) and is already read into spec_data by READ_Flex_Configration.
+
+SWDNWGTS.f90 is a 5D generic_lut (LT_TYPE) lookup table over (band_18, lnpw, isid, u0, lnctau) that uses its own hardcoded 18-band ISWDN_TBL and wgt18%wgt(1:18) output.   
+
+
+
+
+Initialize ED5 once at startup: read the ED5 HDF configuration before processing any records.
+Keep the existing SYNI preparation: FL_Pass_Drv can continue preparing profiles, clouds, aerosols, surface albedo, and emissivity.
+Replace the model call inside FL_Call: instead of rad_multi_fu, copy the prepared inputs into ED5’s fi fields and call ff_rt_compute.
+Map ED5 results back: copy ED5’s fo, focc, fsfc, and related outputs into the same SYNI flux arrays currently filled from ED4 results.
+It is not a one-line routine swap: ED4 and ED5 input/output structures differ. Keep the adapter small and check band counts and cloud-condition indexing at the boundary before replacing the production call.
+

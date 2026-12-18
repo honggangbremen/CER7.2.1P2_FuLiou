@@ -1,0 +1,66 @@
+In ED5, jlut is a shared structure containing the inputs and output for the Jin surface-albedo lookup.
+
+READ_Flex_Configration
+- reads the ocean, snow and ice LUTs from the ED5 HDF configuration.
+
+zjlut_init
+- prepares those tables and allocates jlut%specalb for the configured number of shortwave bands.
+
+Set jlut%mode and its inputs, then call jin_all_luts:
+Mode	Inputs
+water	chlor, wind, u0, tau
+snow	soot, snowradius, u0, tau
+ice	u0, tau, tice, aice
+
+jin_all_luts selects the matching table, interpolates each band, and stores the result in jlut%specalb.
+jin_all_luts initializes the LUTs automatically on its first call, 
+but if SYNI writes jlut%specalb before that call, initialize explicitly once after reading the configuration.
+The output is shared: each lookup replaces its previous values.
+
+
+
+
+spec_data%SWDN is a 4D spectral downward-flux table indexed by (band_32, PW, SFC, MU)
+(or whatever axis order dimsizes(1:4) defines in the HDF) and is already read into spec_data by READ_Flex_Configration.
+
+SWDNWGTS.f90 is a 5D generic_lut (LT_TYPE) lookup table over (band_18, lnpw, isid, u0, lnctau)
+that uses its own hardcoded 18-band ISWDN_TBL and wgt18%wgt(1:18) output.   
+
+
+
+
+Initialize ED5 once at startup: read the ED5 HDF configuration before processing any records.
+Keep the existing SYNI preparation: FL_Pass_Drv can continue preparing profiles, clouds, aerosols, surface albedo, and emissivity.
+Replace the model call inside FL_Call: instead of rad_multi_fu, copy the prepared inputs into ED5’s fi fields and call ff_rt_compute.
+Map ED5 results back: copy ED5’s fo, focc, fsfc, and related outputs into the same SYNI flux arrays currently filled from ED4 results.
+It is not a one-line routine swap: ED4 and ED5 input/output structures differ.
+Keep the adapter small and check band counts and cloud-condition indexing at the boundary before replacing the production call.
+
+12/16
+/homedir/ghong/sarb/CER7.2.1P2_FuLiou/src/FL_Pass_Interface.f90
+Commented out FULIOUMULTI and EXTRAS.
+Using ED5s FF_INPUT:
+(fi, set_default_options_fu), FF_OUTPUT (fsfc, ftoa, fos, focc, fo),
+FF_RT (ff_rt_compute), and FF_EXTRAS (aer_scale_hgt), while FU_TRACEGAS remains commented out.
+
+Left legacy USE FUINPUT ,ONLY: check_inputs_fu and
+USE extras ,ONLY : tau_wp (in output_IWP_LWP) active,
+so CER7.2.1P2_FuLib_x86_64.a is still needed at link time.
+
+
+Input fields & solver setup in FL_Call
+
+1. Commented out removed/renamed Edition 4 fi members
+(fi%entropy, fi%pristine, fi%tuning, fi%ur, fi%umco2/umch4/umn2o, fi%instrument,
+fi%HYBRID_SW_SOLVER, fi%fourssl, fi%foursir, fi%isksolve, fi%txt, and fi%fc%asp).
+
+2. Updated trace-gas assignments to use fi%pco2(1:NLev) and fi%pch4(1:NLev)
+
+3. Replaced CALL rad_multi_fu with fi%isl = 0 followed by CALL ff_rt_compute.
+
+
+Output fields & stubs (FL_Call and Prep_Output_SYNI_ED4)
+
+1. Commented out output fields/structures not present or disabled in the Edition 5 output path
+(fuwn, fdwn, fiurt, fiurw, trwn_*, fouv UV/PAR action spectra, ftoa WNOLR terms, and fo%lw_entropy / fo%sw_entropy),
+substituting Default_REAL4_FL or 0.0 where needed so SYNI4 and profile arrays stay populated.

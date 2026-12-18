@@ -1,0 +1,7 @@
+v22-test_xsec-mole-lin-ray2-nodelM (run2)
+v22-test_xsec-mole-log-ray2-nodelM (run3)
+v23-test_xsec-mole-log-ray2-nodelM (run5)
+v25-test_xsec-mole_log_ray2-nodelM-2str (run10)
+v26-test_xsec-mole_log_ray2-nodelM-aer (aerosol option ) (run11-run13) (SW, LW solver option is not assigned)
+v28-test_xsec-mole_log_ray2-nodelM-aer (GWTSA, wp_hgt_flag) (run14) (set_default is included)
+v29-test_xsec-mole_log_ray2-nodelM-aer )  (set_default is included)

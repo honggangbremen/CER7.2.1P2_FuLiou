@@ -1,0 +1,299 @@
+28,30c28,29
+< integer ire1,ire2,ide1,ide2 !(02/28/2025)
+< real rr1,rr2,dd1,dd2 !(02/28/2025)
+< real tmp
+---
+> !integer ire1,ire2,ide1,ide2 !(02/28/2025)
+> !real rr1,rr2,dd1,dd2 !(02/28/2025)
+33,34c32
+< nre=sw_misc%nwat_Re
+< nde=sw_misc%nice_De
+---
+> 
+40a39
+> 
+56a56,58
+> nre=sw_misc%nwat_Re
+> nde=sw_misc%nice_De
+> 
+73,75c75,77
+<    tau1 = fi%fc(icc)%tau_vis(io)
+<    re1 =  fi%fc(icc)%re(io)
+<    de1 =  fi%fc(icc)%de(io)
+---
+>   tau1 = fi%fc(icc)%tau_vis(io)
+>   re1 =  fi%fc(icc)%re(io)
+>   de1 =  fi%fc(icc)%de(io)
+81,83c83,85
+<    !interpolation of beta1w over re (02/28/2025)
+<    beta1w=rinterp2(nre,sw_hu%re(1:nre,icld_ret_band), sw_hu%beta(1:nre,icld_ret_band),re1)
+< 
+---
+>    !interpolation of beta1w over re (05/01/2025)
+>   beta1w=rinterp2(nre,sw_hu%re(1:nre,icld_ret_band), sw_hu%beta(1:nre,icld_ret_band),re1)
+> !print*,'re1',re1,'beta1w=',beta1w
+97,100c99,100
+< !--old method: Choose the closest de bin but ge than de1
+< 
+<  !interpolation of Qext over de (02/28/2025)
+<  Qext1=rinterp2(nde,sw_py%de(1:nde,ipy_model,icld_ret_band),&
+---
+>  !interpolation of Qext over de (05/01/2025)
+>   Qext1=rinterp2(nde,sw_py%de(1:nde,ipy_model,icld_ret_band),&
+101a102,104
+> ! print*,'de1=',de1,'Qext1',Qext1
+> ! pause
+> 
+139,140c142,143
+< integer ire1,ire2 !(02/28/2025)
+< real rr1,rr2 !(02/28/2025)
+---
+> !integer ire1,ire2 !(02/28/2025)
+> !real rr1,rr2 !(02/28/2025)
+144,145c147
+< real tmp
+< integer nde, nre
+---
+> integer nre
+147,148d148
+< nre=sw_misc%nwat_Re
+< nde=sw_misc%nice_De
+152a153
+> nre=sw_misc%nwat_Re
+163,166c164,170
+<    tau=dz(i) * plwc(i ,icc) *rinterp2(nre,sw_hu%re(1:nre,ib), sw_hu%beta(1:nre,ib),re1)
+<        print*,'tmp,tau',tmp,tau
+<    omega=1.0- rinterp2(nre,sw_hu%re(1:nre,ib), sw_hu%omssa(1:nre,ib),re1)
+<   asy=   rinterp2(nre,sw_hu%re(1:nre,ib),sw_hu%asy(1:nre,ib),re1)
+---
+> 
+> !tw(i),ww(i),x1;removed
+>    tau = dz(i) * plwc(i ,icc) *  & !! dz(KM) .. lwc(g/m3) ..beta/lwc (Km-1 m3/g) ..so tw()
+>            rinterp2(nre,sw_hu%re(1:nre,ib), sw_hu%beta(1:nre,ib),re1)
+>    omega = 1.0- rinterp2(nre,sw_hu%re(1:nre,ib), sw_hu%omssa(1:nre,ib),re1)
+>    asy =  rinterp2(nre,sw_hu%re(1:nre,ib), sw_hu%asy(1:nre,ib),re1)
+> 
+169d172
+< !print*,'ire1,ire2',ire1,ire2
+171,178c174,176
+< !print*,'bin re',sw_hu%re(re1:ire2,ib)
+< !print*,'rr1,rr2',rr1,rr2
+< !print*,'bin beta',sw_hu%beta(ire1:ire2,ib)
+< !print*,'intrp beta',(rr2 * sw_hu%beta(ire1,ib) + rr1 * sw_hu%beta(ire2,ib))
+< !print*,'bin coalb', sw_hu%omssa(ire1:ire2,ib)
+< !print*,'intrp coalb',rr2 * sw_hu%omssa(ire1,ib) + rr1 * sw_hu%omssa(ire2,ib)
+< !print*,'bin asy',sw_hu%asy(ire1:ire2,ib)
+< !print*,'intrp asy',x1
+---
+> !print*,'intrp beta',rinterp2(nre,sw_hu%re(1:nre,ib), sw_hu%beta(1:nre,ib),re1)
+> !print*,'intrp coalb',rinterp2(nre,sw_hu%re(1:nre,ib), sw_hu%omssa(1:nre,ib),re1)
+> !print*,'intrp asy',asy
+183c181
+<  tau=dz(i) * plwc(i ,icc) *  & !! dz(KM) .. lwc(g/m3) ..beta/lwc (Km-1 m3/g) ..so tw()
+---
+>   tau  = dz(i) * plwc(i ,icc) *  & !! dz(KM) .. lwc(g/m3) ..beta/lwc (Km-1 m3/g) ..so tw()
+185,186c183,184
+<  omega=1.0-rinterp2(nre,lw_hu%re(1:nre,ib),lw_hu%omssa(1:nre,ib),re1)
+<  asy=rinterp2(nre,lw_hu%re(1:nre,ib),lw_hu%asy(1:nre,ib),re1)
+---
+>   omega = 1.0-rinterp2(nre,lw_hu%re(1:nre,ib),lw_hu%omssa(1:nre,ib),re1)
+>   asy =   rinterp2(nre,lw_hu%re(1:nre,ib),lw_hu%asy(1:nre,ib),re1)
+189d186
+< !print*,'ire1,ire2',ire1,ire2
+191,198c188,190
+< !print*,'bin re',lw_hu%re(re1:ire2,ib)
+< !print*,'rr1,rr2',rr1,rr2
+< !print*,'bin beta',lw_hu%beta(ire1:ire2,ib)
+< !print*,'intrp beta',(rr2 * lw_hu%beta(ire1,ib) + rr1 * lw_hu%beta(ire2,ib))
+< !print*,'bin coalb',lw_hu%omssa(ire1:ire2,ib)
+< !print*,'intrp coalb',rr2 * lw_hu%omssa(ire1,ib) + rr1 * lw_hu%omssa(ire2,ib)
+< !print*,'bin asy',lw_hu%asy(ire1:ire2,ib)
+< !print*,'intrp asy',x1
+---
+> !print*,'intrp beta',rinterp2(nre,lw_hu%re(1:nre,ib),lw_hu%beta(1:nre,ib),re1)
+> !print*,'intrp coalb',rinterp2(nre,lw_hu%re(1:nre,ib),lw_hu%omssa(1:nre,ib),re1)
+> !print*,'intrp asy',rinterp2(nre,lw_hu%re(1:nre,ib),lw_hu%asy(1:nre,ib),re1)
+276,281c268
+< do i=1,nv
+< if ( tw(i) > 0 .and. optwat(i,2,icc) > ssamax )then
+< optwat(i,2,icc) = ssamax
+< !print*,'optwat:',ib,i,icc,optwat(i,1:6,icc)
+< endif
+< enddo
+---
+> where ( tw(1:nv) > 0 .and. optwat(1:nv,2,icc) > ssamax ) optwat(1:nv,2,icc) = ssamax
+302,309c289,291
+< integer ide1,ide2 !(02/28/2025)
+< real dd1,dd2 !(02/28/2025)
+< real tmp
+< integer nre,nde
+< 
+< 
+< nre=sw_misc%nwat_Re
+< nde=sw_misc%nice_De
+---
+> !integer ide1,ide2 !(02/28/2025)
+> !real dd1,dd2 !(02/28/2025)
+> integer nde
+316a299
+> nde=sw_misc%nice_De
+328,345c311
+<     do ide = 1,sw_misc%nice_De
+<     if (  sw_py%de(ide,ipy_model,ib) >= de1 ) exit
+<     enddo
+<     ide2=ide
+< 
+<    if (ide2==1) then
+<       ide1=ide2
+<       dd1=1. !since ide1=ide2, we can put 1 as a weighting factor for one of value
+<       dd2=0.
+<    else
+<       ide1=ide2-1
+<     if(sw_py%de(ide2,ipy_model,ib)-sw_py%de(ide1,ipy_model,ib) == 0.) stop 'dd=0'
+<     dd1=(de1 - sw_py%de(ide1,ipy_model,ib)) / &
+<         (sw_py%de(ide2,ipy_model,ib)-sw_py%de(ide1,ipy_model,ib))
+<     dd2=(sw_py%de(ide2,ipy_model,ib) - de1) / &
+<         (sw_py%de(ide2,ipy_model,ib)-sw_py%de(ide1,ipy_model,ib))
+<    endif
+< 
+---
+>    
+347,348d312
+<      tmp = (dd2 * sw_py%ext(ide1,ipy_model,ib) + &
+<           dd1 * sw_py%ext(ide2,ipy_model,ib) )
+351d314
+<      print*,'ff ice sw tmp,Qext',tmp,Qext1
+354,357c317
+< 
+<      tmp=(dd2 * sw_py%ssa(ide1,ipy_model,ib) + &
+<             dd1 * sw_py%ssa(ide2,ipy_model,ib) )
+<      omega=rinterp2(nde,sw_py%de(1:nde,ipy_model,ib),&
+---
+>      omega=  rinterp2(nde,sw_py%de(1:nde,ipy_model,ib),&
+359,362c319
+<      print*,'ff ice sw tmp,omega',omega
+<      tmp=(dd2 * sw_py%asy(ide1,ipy_model,ib) + &
+<           dd1 * sw_py%asy(ide2,ipy_model,ib) )
+<      asy=rinterp2(nde,sw_py%de(1:nde,ipy_model,ib),&
+---
+>      asy=  rinterp2(nde,sw_py%de(1:nde,ipy_model,ib),&
+364d320
+<      print*,'ff ice sw tmp,asy',asy
+366,367d321
+< print*,'sw ff_ice de1=',de1,'ib',ib
+< print*,'ff_ice',Qext1,Beta1,tau,omega,asy
+369d322
+< !print*,'ide1,ide2',ide1,ide2
+371,373d323
+< !print*,'bin de',sw_py%de(ide1,ipy_model,ib),sw_py%de(ide2,ipy_model,ib)
+< !print*,'dd1,dd2',dd1,dd2
+< !print*,'bin asy',sw_py%asy(ide1:ide2,ipy_model,ib)
+375d324
+< !print*,'bin omega',sw_py%ssa(ide1:ide2,ipy_model,ib)
+377d325
+< !print*,'bin Qext',sw_py%ext(ide1:ide2,ipy_model,ib)
+382,398c330
+<     do ide = 1,sw_misc%nice_De
+<     if (  lw_py%de(ide,ipy_model,ib) >= de1 ) exit
+<     enddo
+<     ide2=ide
+< 
+<    if (ide2==1) then
+<       ide1=ide2
+<       dd1=1. !since ide1=ide2, we can put 1 as a weighting factor for one of value
+<       dd2=0.
+<    else
+<       ide1=ide2-1
+<     if(lw_py%de(ide2,ipy_model,ib)-lw_py%de(ide1,ipy_model,ib) == 0.) stop 'dd=0'
+<     dd1=(de1 - lw_py%de(ide1,ipy_model,ib)) / &
+<         (lw_py%de(ide2,ipy_model,ib)-lw_py%de(ide1,ipy_model,ib))
+<     dd2=(lw_py%de(ide2,ipy_model,ib) - de1) / &
+<         (lw_py%de(ide2,ipy_model,ib)-lw_py%de(ide1,ipy_model,ib))
+<    endif
+---
+> 
+401,403c333
+<      tmp = (dd2 * lw_py%ext(ide1,ipy_model,ib) + &
+<           dd1 * lw_py%ext(ide2,ipy_model,ib) )
+<   Qext1=rinterp2(nde,sw_py%de(1:nde,ipy_model,ib),&
+---
+>      Qext1 = rinterp2(nde,lw_py%de(1:nde,ipy_model,ib),&
+405d334
+<    print*,ib,'lw ff_ice tmp,Qext',tmp,Qext1
+408,412c337
+< 
+< 
+<      tmp=(dd2 * lw_py%ssa(ide1,ipy_model,ib) + &
+<             dd1 * lw_py%ssa(ide2,ipy_model,ib) )
+< omega=rinterp2(nde,sw_py%de(1:nde,ipy_model,ib),&
+---
+>      omega=  rinterp2(nde,lw_py%de(1:nde,ipy_model,ib),&
+414,418c339
+< print*,ib,'lw ff_ice tmp,omega',tmp,omega
+<      tmp=(dd2 * lw_py%asy(ide1,ipy_model,ib) + &
+<           dd1 * lw_py%asy(ide2,ipy_model,ib) )
+< 
+< asy=rinterp2(nde,lw_py%de(1:nde,ipy_model,ib),&
+---
+>      asy= rinterp2(nde,lw_py%de(1:nde,ipy_model,ib),&
+420,421d340
+< print*,ib,'lw ff_ice tmp,omega',tmp,asy
+< 
+424d342
+< !print*,'ide1,ide2',ide1,ide2
+426,428d343
+< !print*,'bin de',lw_py%de(ide1,ipy_model,ib),lw_py%de(ide2,ipy_model,ib)
+< !print*,'dd1,dd2',dd1,dd2
+< !print*,'bin asy',lw_py%asy(ide1:ide2,ipy_model,ib)
+430d344
+< !print*,'bin omega',lw_py%ssa(ide1:ide2,ipy_model,ib)
+432d345
+< !print*,'bin Qext',lw_py%ext(ide1:ide2,ipy_model,ib)
+522,528c435
+< do i=1,nv
+< !if ( tw(i) > 0 .and. optwat(i,2,icc) > ssamax )then
+<  if ( tw(i) > 0 .and. optice(i,2,icc) > ssamax )then
+< optice(i,2,icc) =ssamax
+< !print*,'optwat:',ib,i,icc,optwat(i,1:6,icc)
+< endif
+< enddo
+---
+>  where ( tw(1:nv) > 0 .and. optice(1:nv,2,icc) > ssamax ) optice(1:nv,2,icc) =ssamax
+541a449,475
+> real function rinterp(n,x,y,xi)
+> integer ,intent(in) :: n
+> real ,intent(in) :: x(n ) ,y(n ) ,xi
+> real dydx
+> real yi
+> integer i
+> 
+> if ( xi <= x(1) ) then
+>  yi=y(1)
+> elseif ( xi >= x(n ) ) then
+> yi = y(n)
+> else
+> 
+>  do i =1,n-1
+>   if ( xi > x(i) .and. xi < x(i+1) ) then
+>    dydx =  ( y(i+1) -y(i) ) / ( x(i+1) -x(i) )
+>    yi = y(i) + dydx * ( xi-x(i) )
+>    exit
+> 
+>   endif
+>  enddo
+> endif
+> 
+> rinterp = yi
+> 
+> END function rinterp
+> !==============================================
+558c492
+<  if (xi < x(i) ) then
+---
+>  if (xi < x(i) ) then 
+561c495
+<  else if (xi >= x(i) ) then
+---
+>  else if (xi >= x(i) ) then 
+572d505
+< 
