@@ -354,6 +354,13 @@ if ( icc >0) frac = fi%fc(icc)%cldfrac
 if ( frac > 0) then
 !print'(2i4,f8.3)',icp,i,frac
 
+
+!!HG-20261218
+!if (icmf == 2 .and. icp == 1) then
+!  write(*,*) 'LW combine: icc=', icc, ' frac=', frac, &
+!       ' cloud LW-up TOA=', focc(icc,icp)%fuir(1)
+!endif
+   
 call aux_flx_calc(icc,icp)
 
 if ( isl == 1 ) then !SW

@@ -187,7 +187,7 @@ GQB: do ig = 1,sw_bands%ngq(ib)
 
  call get_sw_gasses_B(ib,ig,hk1) !SH Note: hk1 is weighted insolation
 !   print'(2I4,f8.2,ES10.3,a3)',ib,ig,hk1 ,sum(tg(1:nv)),'GAS'
- write(104,'(2I4,100E12.4)')ib,ig,tg(1:nv)
+! write(104,'(2I4,100E12.4)')ib,ig,tg(1:nv)
 
 !print*,'ib,ig,hk1',ib,ig,hk1
 

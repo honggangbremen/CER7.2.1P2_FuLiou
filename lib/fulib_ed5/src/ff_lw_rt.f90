@@ -59,7 +59,7 @@ call init_aer !aerx is initiated.
 
 call planck(ibl)
 
-write(105,'(a6,I4,100E12.4)')'PLANCK',ibl,plnk%bf(1:nv+1)
+!write(105,'(a6,I4,100E12.4)')'PLANCK',ibl,plnk%bf(1:nv+1)
 
 call rayle_B( isl, ibl )
 
@@ -92,7 +92,7 @@ enddo CLOUDCND
 GQB: do igl = 1,lw_bands%ngq(ibl)
 
    call get_Lw_gasses_B(ibl,igl,hk1)
-   write(105,'(2I4,100E12.4)')ibl,igl,tg_lw(1:nv)
+   !write(105,'(2I4,100E12.4)')ibl,igl,tg_lw(1:nv)
 
   ! print'(2I4,f8.4,f10.3,a10,i4,100es9.2)',ibl,igl,hk1 ,sum(tg_lw(1:nv)), ' LWGAS',&
   ! lw_bands%table_type(ibl),tg_lw(1:nv)

@@ -264,7 +264,8 @@ ipy_model = fi%ipy_model
 
 nac=fi%nac
 
-call thicks
+!HG-20261218 ed5 add
+call ed5_thicks
 
 !!!!fi%aer_option='MATCH' ! default
 

@@ -112,7 +112,16 @@ if ( fi%fc(icc)%cldfrac > 0.) then
   lwp1=(tau1*wpf)/beta1w*1e+3 !by SHam (02/12/2026)
 ! [1e+3 gm-2]                 !The vis COT is partitioned into wat/ice and then
                               !liquid portion is converted into LWP.
-                         
+
+
+!HG-20261218  
+!if (icc == 6 .or. icc == 7) then
+!   print *, 'CLOUD GEOM icc/io, top/bot=', icc, io, itop_lev, ibot_lev
+!   print *, '  p top/bot=', fi%pp(itop_lev), fi%pp(ibot_lev)
+!   print *, '  z top/bot=', zt, zb, ' dz1=', dz1
+!   print *, '  tau1,wpf,beta1w,lwp1=', tau1, wpf, beta1w, lwp1
+!endif
+
 
 !print*,'beta1w=',beta1w,'tau1',tau1,'lwp1',lwp1
                          
@@ -249,16 +258,25 @@ if ( fi%fc(icc)%cldfrac > 0.) then
 
  dz1 = (zt-zb)/1000.  ! Thickness in KM
 
+!!HG-20261218
+!if (dz1 <= 0.0) then
+!   print *, 'CLOUD GEOM: icc, io, top, bottom=', &
+!        icc, io, itop_lev, ibot_lev
+!   print *, '  pressure top, bottom=', fi%pp(itop_lev), fi%pp(ibot_lev)
+!   print *, '  height top, bottom=', zt, zb, ' dz1=', dz1
+!endif
+
+!HG-20261219 
 if (fi%fc(icc)%sc(io)%mn_lin_tau >0 ) then
- print*,'icc=',icc,'io=',io
- print*,'lin_tau',fi%fc(icc)%sc(io)%mn_lin_tau
- print*,'log tau',fi%fc(icc)%tau_vis(io)
- print*,'cor tau fact',taucorrection(icc,io) 
+ !print*,'icc=',icc,'io=',io
+ !print*,'lin_tau',fi%fc(icc)%sc(io)%mn_lin_tau
+ !print*,'log tau',fi%fc(icc)%tau_vis(io)
+ !print*,'cor tau fact',taucorrection(icc,io) 
   tau1 = exp( log( fi%fc(icc)%sc(io)%mn_lin_tau ) + taucorrection(icc,io) ) 
- print*,'corrected tau',tau1
+ !print*,'corrected tau',tau1
 else 
-  print*,'GWT or GWH and wavelength < 1.9um but no linear mean available.',icc,io
-  print*,'use log tau as it is ',fi%fc(icc)%tau_vis(io)
+  !print*,'GWT or GWH and wavelength < 1.9um but no linear mean available.',icc,io
+ ! print*,'use log tau as it is ',fi%fc(icc)%tau_vis(io)
   tau1 = fi%fc(icc)%tau_vis(io)
 endif
   re1 =  fi%fc(icc)%re(io)
@@ -288,7 +306,7 @@ endif
                               !liquid portion is converted into LWP.
 
 
- print*,'beta1w=',beta1w,'tau1',tau1,'lwp1',lwp1
+! print*,'beta1w=',beta1w,'tau1',tau1,'lwp1',lwp1
 
 if (fi%wp_hgt_flag == 0 .or.  & !for wp_hgt_flg = 0,1,2,3, homo wat is assumed
     fi%wp_hgt_flag == 1 .or.  &
@@ -324,7 +342,8 @@ endif
   Beta1i = Qext1 /(de1*0.9167)*1.5 *1000.  ![1e-3 m2 g-1]
   iwp1 = (tau1 * ipf)/beta1i*1e+3          ![1e+3 gm-2]
 
- print*,'ipf=',ipf,'beta1i=',beta1i,'tau1',tau1,'iwp1',iwp1,'dz1 (km)',dz1
+  !HG-20261219
+ !print*,'ipf=',ipf,'beta1i=',beta1i,'tau1',tau1,'iwp1',iwp1,'dz1 (km)',dz1
 
  if (fi%wp_hgt_flag == 0)  then !homo prof for ice
   iwc1 = iwp1 / dz1*1e-3  ! gm-2 km-1
@@ -347,10 +366,11 @@ endif
 
   pde(  itop_lev:ibot_lev-1 ,icc ) = de1
 
- print*,'ipf>0',icc,itop_lev,ibot_lev-1,fi%wp_hgt_flag
- print*,'iwc profile',piwc( itop_lev:ibot_lev-1 ,icc)
- print*,'ice de',pde(  itop_lev:ibot_lev-1 ,icc )
- print*,'total integrated iwp',sum(piwc( itop_lev:ibot_lev-1 ,icc)*dz(itop_lev:ibot_lev-1)*1e+3),'orig',iwp1
+!HG-20261219  
+! print*,'ipf>0',icc,itop_lev,ibot_lev-1,fi%wp_hgt_flag
+! print*,'iwc profile',piwc( itop_lev:ibot_lev-1 ,icc)
+! print*,'ice de',pde(  itop_lev:ibot_lev-1 ,icc )
+! print*,'total integrated iwp',sum(piwc( itop_lev:ibot_lev-1 ,icc)*dz(itop_lev:ibot_lev-1)*1e+3),'orig',iwp1
 
  endif !ICE
 
@@ -371,6 +391,11 @@ subroutine ff_water ( ib,icc)
 ! and effective radius are obtained from Hu-Stamnes(1992)
 ! ******************************************************************
 !
+
+!HG-20261218  
+use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
+
+  
 implicit none
 integer ,intent(IN) :: icc ,ib
 integer i,ii ,ire
@@ -497,6 +522,23 @@ endif
 !print*,'actual Water PF',x1,x2,x3,x4
 !pause
 
+
+!HG-20261218
+!if (isl == 2 .and. .not. ieee_is_finite(tw(i))) then
+!   print *, 'BAD WATER: isl=', isl, ' band=', ib, &
+!        ' icc=', icc, ' layer=', i, ' nre=', nre
+!   print *, '  dz=', dz(i), ' lwc=', plwc(i,icc), &
+!        ' re=', re1, ' beta=', beta, ' omega=', omega, &
+!        ' tau=', tau, ' tw=', tw(i)
+!
+!   !if (isl == 2 .and. ib == 14) then
+!      print *, '  pressure top, bottom:', fi%pp(i), fi%pp(i+1)
+!      print *, '  height top, bottom:', fi%zz(i), fi%zz(i+1)
+!      print *, '  temperature top, bottom:', fi%pt(i), fi%pt(i+1)
+!   !endif
+!   
+!endif
+  
  endif !plwc
 
 enddo LAYERS
@@ -506,7 +548,7 @@ optwat(1:nv,2,icc)   = ww(1:nv)
 optwat(1:nv,3:6,icc) = www(1:nv,1:4)
 
 if (isl == 1 .and. ib == icld_ret_band) then
-  print*,'total tau (wat) =',sum(tw(:))
+  !print*,'total tau (wat) =',sum(tw(:))
 endif
 
 where ( tw(1:nv) > 0 .and. optwat(1:nv,2,icc) > ssamax ) optwat(1:nv,2,icc) = ssamax
@@ -675,7 +717,7 @@ optice(1:nv,3:6,icc) = www(1:nv,1:4)
 
 !if (isl == 1 .and. ib == icld_ret_band) then
  if (isl == 1 .and. (ib == icld_ret_band) ) then
-  print*,'total tau (ice) =',tau_unscaled,tau,omega_unscaled,asy_unscaled,'ib=',ib,'isl=',isl
+  !print*,'total tau (ice) =',tau_unscaled,tau,omega_unscaled,asy_unscaled,'ib=',ib,'isl=',isl
 endif
 
  where ( tw(1:nv) > 0 .and. optice(1:nv,2,icc) > ssamax ) optice(1:nv,2,icc) =ssamax

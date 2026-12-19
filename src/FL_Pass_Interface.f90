@@ -313,6 +313,11 @@ MODULE FL_Pass_Interface
       NLev = ModLev_Cnt ( IPass)
 !
       CALL set_default_options_fu
+
+      !HG-20261218
+      fi%lscm = .TRUE.                 ! Clr, Tot, Pris, TNA
+      IF (.NOT. Pristine) fi%lscm(3:4) = .FALSE.
+      
       CALL Sarb_Tracegas_Value(co2,ch4,n2o)
       
       IF ( .NOT. Pristine)  fi%lscm(3:4) = .false. 
@@ -718,7 +723,16 @@ MODULE FL_Pass_Interface
       !HG-20261217 rad_multi_fu replaced by ED5 ff_rt_compute (0: SW&LW)
       IF (fi%ierror == 0 ) THEN
          fi%isl = 0
+
+         !HG-20261218, print to check
+         !WRITE(*,*) 'ED5 pass=', IPass, ' pristine=', Pristine, &
+         !     ' fi%lscm=', fi%lscm, ' ierror=', fi%ierror
          CALL ff_rt_compute
+
+         !WRITE(*,*) 'ED5 after compute: ierror=', fi%ierror, &
+         !  ' clear-sky level 1 SW down=', fo(1)%fds(1), &
+         !  ' LW up=', fo(1)%fuir(1)
+         
       ENDIF
 		
       ! *** Pull off outputs
@@ -917,8 +931,10 @@ MODULE FL_Pass_Interface
 !
 !******************************************************************************
 !
-!
-   USE CALIPSO_OUTPUT, ONLY : pack_sky,print_pack_sky,skyp,SKYP_TYPE
+     !
+       !20261218 add _ED5
+
+   USE CALIPSO_OUTPUT_ED5, ONLY : pack_sky,print_pack_sky,skyp,SKYP_TYPE
 
    REAL psel(6)
    INTEGER i,is
@@ -943,8 +959,17 @@ MODULE FL_Pass_Interface
      ENDDO
 
    fi%vo%ireport( fi%vd%nrep  ) = fi%nv+1   !! Explicitly  extract THE SURFACE ! Fred Rose 20150925
- 
+
+
+!HG-20261218
+      !WRITE(*,*) 'Before pack: ED5 nrep=', fi%vd%nrep, &
+      !  ' clear LW=', fo(1)%fuir(1), ' ierror=', fi%ierror
+
    CALL pack_sky
+
+!HG-20261218
+   !WRITE(*,*) 'After pack: skyp sfclev=', skyp%sfclev, &
+   !     ' clear LW=', skyp%clr%lw%u(1), ' ierror=', fi%ierror
    
    END SUBROUTINE spoof_pack_sky
 !
@@ -1052,7 +1077,7 @@ MODULE FL_Pass_Interface
 !
 !
    USE ed4_syni_structure , ONLY : syni4 ,pfp ,syni4_print,SYNI4_NULL,nswb,nlwb
-   USE CALIPSO_OUTPUT, ONLY : skyp
+   USE CALIPSO_OUTPUT_ED5, ONLY : skyp
    USE SYNSPECTRAL ,ONLY :sg
     
    REAL aot_by_band
@@ -1065,7 +1090,11 @@ MODULE FL_Pass_Interface
    INTEGER :: ic_nclouds, iii
 
    CALL spoof_pack_sky
- 
+
+   !HG-20261218
+   !WRITE(*,*) 'ENTER Prep_Output IPass=', IPass, ' ierror=', fi%ierror
+
+   
 !------------------------------------------------------------------
    IF (IPass == 1) CALL SYNI4_NULL !Initalize on Untuned pass
 
@@ -1129,6 +1158,19 @@ MODULE FL_Pass_Interface
       
    ENDIF
 
+   !HG-20261218
+   !IF (IPass == 1) THEN
+   !WRITE(*,*) 'SYNI check: error=', fi%ierror, &
+   !     ' nrep=', fi%vd%nrep, ' first level=', fi%vo%ireport(1)
+   !WRITE(*,*) 'TOA LW clear: fo=', fo(1)%fuir(1), &
+   !     ' skyp=', skyp%clr%lw%u(1), &
+   !     ' packed=', SYNI4%ut%clr%lw%u(1)
+   !WRITE(*,*) 'TOA LW total: fo=', fo(2)%fuir(1), &
+   !     ' skyp=', skyp%tot%lw%u(1), &
+   !     ' packed=', SYNI4%ut%tot%lw%u(1)
+   !ENDIF
+
+   
 !  UNTUNED Variables
 
    IF (IPass == 1 ) THEN !...... !Regardless of Error Status
