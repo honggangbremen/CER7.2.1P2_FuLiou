@@ -75,7 +75,11 @@ REAL clearfrac ! derived
 REAL ptv(maxast)	! % of each extended scene type in grid box (1-20 IGBP ) ( 21-24 Extended)
 REAL p17    !% of unaltered IGBP 17 Ocean/water
 REAL	bba_untuned ! The intial untuned suface albedo for grid box!
-REAL sfc_spectral_alb(18, 2, 0:maxcld)! INPUT to Fuliou Spectral Albedo ! 1=clear 2=pristine
+
+! HG-20261223 change 18 --> 32
+REAL sfc_spectral_alb(32, 2, 0:maxcld)! INPUT to Fuliou Spectral Albedo ! 1=clear 2=pristine
+!REAL sfc_spectral_alb(18, 2, 0:maxcld)! INPUT to Fuliou Spectral Albedo ! 1=clear 2=pristine
+
 REAL sfc_broadband_alb(2, 0:maxcld)! Broadband Albedo corresponding to sfc_spectral_alb
 ! These are grid box cloud fraction weighted albedos
 REAL bbainit_grid(2)	  ! 1=w/aot 2=no/aot 
@@ -363,7 +367,9 @@ SUBROUTINE grid_weight_alb(ilon,ida)
 INTEGER ilon,ida
 INTEGER k ,iaer,icld
 REAL pfrac,cfrac , land_frac ,snow_frac
-REAL, DIMENSION(18) :: specalb_g1,wgts 
+!HG-20261223 18-->32
+REAL, DIMENSION(32) :: specalb_g1,wgts 
+!REAL, DIMENSION(18) :: specalb_g1,wgts 
 real,dimension(10)::  mohs
 REAL bbalb ,bbalb1
 
@@ -412,7 +418,9 @@ ELSE !! CLOUDY or Cloud/NOAER
 ENDIF 
 IF (jlut%tau > 2 )jlut%u0  = u0diffuse !! Large TAU Assume Diffuse Angle
 
-specalb_g1(1:18)  = 0.0 ; bbalb=0
+!HG-20261223 18-->32
+specalb_g1(1:32)  = 0.0 ; bbalb=0
+!specalb_g1(1:18)  = 0.0 ; bbalb=0
 land_frac= 0
 
 
@@ -494,7 +502,9 @@ EXTENDED_SCENE_AVG: DO k=1,maxast
 !!HG-20260323 msa%ngood = 0
 
  if ( msa%ngood > 0 ) then !!! MCD43C1
-    jlut%specalb(1:18) = msa%fu18(1:18)
+    !HG-20261223 18-->32, note that 31, 32 use IGBP-based albedo
+    jlut%specalb(1:30) = msa%fu18(1:30)
+    !jlut%specalb(1:18) = msa%fu18(1:18)
     IF ( land_frac > 0.90 )  sg%spec_source_flag = 0 !MCD43C1
  ELSE
     call syn_land_spec18 (k, jlut%u0, sg%pw, log(jlut%tau),  jlut%specalb(1:18), bbalb1) 
@@ -507,7 +517,9 @@ EXTENDED_SCENE_AVG: DO k=1,maxast
 
 
         IF ( msa%ngood > 0 ) then 
-         jlut%specalb(1:18) = msa%fu18(1:18)
+    !HG-20261223 18-->32, note that 31, 32 use IGBP-based albedo
+           jlut%specalb(1:30) = msa%fu18(1:30)
+           !jlut%specalb(1:18) = msa%fu18(1:18)
          sg%spec_source_flag = 0 !MCD43C1
 !	 print*, 'Xsg%spec_source_flag',sg%spec_source_flag,snow_frac,jlut%specalb(1:18),k,pfrac
         ELSE	!!!!!!!!!!
@@ -594,14 +606,17 @@ EXTENDED_SCENE_AVG: DO k=1,maxast
          IF ( pfrac > 0.90 ) sg%spec_source_flag = 4  !JIN ICE
       END SELECT !.......
 
-
-      bbalb1 = colorme_to_broadband( k,sg%pw,jlut%u0,log(jlut%tau), jlut%specalb(1:18))
+      !HG-20261223 18--> 32
+      bbalb1 = colorme_to_broadband( k,sg%pw,jlut%u0,log(jlut%tau), jlut%specalb(1:32))
+      !bbalb1 = colorme_to_broadband( k,sg%pw,jlut%u0,log(jlut%tau), jlut%specalb(1:18))
       bbalb = bbalb + bbalb1*pfrac 
 
 
       IF ( k == 17 )  sg%bbainit_ocean(iaer) = bbalb1
 !
-      specalb_g1(1:18) = specalb_g1(1:18)+ jlut%specalb(1:18)*pfrac
+!HG-20261223  18--> 32
+      specalb_g1(1:32) = specalb_g1(1:32)+ jlut%specalb(1:32)*pfrac
+      !specalb_g1(1:18) = specalb_g1(1:18)+ jlut%specalb(1:18)*pfrac
 !print'(a5,i5,f7.3, 15f6.3,f10.3)','PART', k ,pfrac,jlut%specalb,bbalb1
 !
     ENDIF ! SCENE fraction GT 0.00
@@ -612,7 +627,7 @@ EXTENDED_SCENE_AVG: DO k=1,maxast
   
 !print'(a5,2i4, 18f6.3,f10.3)','Whole',ida,ilon, specalb_g1(1:18) ,bbalb
 !
-   sg%sfc_spectral_alb(1:18, iaer, icld) = specalb_g1(1:18)
+   sg%sfc_spectral_alb(1:32, iaer, icld) = specalb_g1(1:32)   !HG-20261223  18-->32
    sg%sfc_broadband_alb(iaer,icld)       = bbalb
    sg%bbainit_grid(iaer)                 = sg%bbainit_grid(iaer) + (bbalb*cfrac)
 !
@@ -648,7 +663,7 @@ type (SAHPERT_TYPE) sap
 integer ilon,ilat,i,j,k, ktot,ki
 integer*1 content(36),igbpgz(6,360,6)
 REAL content_vector(36,2)
-REAL ,dimension(18) :: wgts,speca
+REAL ,dimension(32) :: wgts,speca   !HG-20261223   18-->32
 REAL :: frac, foce 
 REAL:: bbatemp
 
@@ -679,7 +694,7 @@ enddo;enddo
 !  CALL syn_swdn_wgts (u0diffuse, sg%pw, k, wgts) 
 !  sap%salb000= sap%salb000 + SUM (wgts( 1:15) *  speca(1:15) ) * frac  
   
-   call syn_land_spec18 (k, u0diffuse, sg%pw, 2.0,  speca(1:18), bbatemp) !Diffuse
+   call syn_land_spec18 (k, u0diffuse, sg%pw, 2.0,  speca(1:32), bbatemp) !Diffuse !HG-20261223  speca(18-->32)
    sap%salb000= sap%salb000 + bbatemp * frac  
   
   if ( k == 17 )              foce =foce +frac
@@ -694,7 +709,7 @@ enddo;enddo
 !  CALL syn_swdn_wgts (u0diffuse, sg%pw, k, wgts) 
 !  sap%salb100 = SUM (wgts( 1:15) *  speca(1:15) )
 
-  call syn_land_spec18 (k, u0diffuse, sg%pw, 2.0,  speca(1:18), bbatemp) !Diffuse
+  call syn_land_spec18 (k, u0diffuse, sg%pw, 2.0,  speca(1:32), bbatemp) !Diffuse !HG-20261223  speca(18-->32)
   sap%salb100=  bbatemp * frac  
   
 
@@ -795,12 +810,12 @@ elseif(  sg%spec_source_flag == 1 .or. &  !!! A Zjin LUT source
     jlut%u0  = sap%mu0
     jlut%tau = sg%aertau
     CALL jin_all_luts !! Snow Spectral Albedo
-    aaa0 = colorme_to_broadband( kk ,sg%pw,jlut%u0,log(jlut%tau), jlut%specalb(1:18)) !! SAH Mean u0
+    aaa0 = colorme_to_broadband( kk ,sg%pw,jlut%u0,log(jlut%tau), jlut%specalb(1:32)) !! SAH Mean u0 !HG-20261223  specalb(18-->32)
  
     jlut%u0  = sg%u0
     jlut%tau = sg%aertau
     CALL jin_all_luts !! Snow Spectral Albedo
-    aaa1 = colorme_to_broadband( kk ,sg%pw,jlut%u0,log(jlut%tau), jlut%specalb(1:18)) !!Actual u0
+    aaa1 = colorme_to_broadband( kk ,sg%pw,jlut%u0,log(jlut%tau), jlut%specalb(1:32)) !!Actual u0 !HG-20261223  specalb(18-->32)
 
 
     sahx = sap%salbSAHCRY *  (aaa1/aaa0 )! At  sg%u0 ie at clear SZA for hr-box Acording to ZJIN diurnal model
@@ -852,8 +867,8 @@ REAL albuse
 REAL alb_nonocean
 REAL :: ctau_wm(maxcld) ,ctau1_wm
 !
-REAL, DIMENSION(18) :: specalb_g1b,wgts ,prsrat
-REAL, DIMENSION(18,2,maxcld) :: spec_diurnal_clrtocld
+REAL, DIMENSION(32) :: specalb_g1b,wgts ,prsrat  !HG-20261223  18--> 32
+REAL, DIMENSION(32,2,maxcld) :: spec_diurnal_clrtocld 
 INTEGER  ksid,iaer,icld
 REAL :: BBNORMRATIO
 
@@ -1141,11 +1156,15 @@ ENDIF  !..............................................
  CldCond: do icld   = 1,maxcld !!! FOR CONDITIONS WITH CLOUD ONLY Move to Diffuse Angle
   if ( sg%cldfrac(icld) == 0.0 ) cycle 
    AerCond: do iaer =1,2 ! 1=WithAot  2=NOAOT
-   spec_diurnal_clrtocld(1:18,iaer ,icld) = 1.00
+   !spec_diurnal_clrtocld(1:18,iaer ,icld) = 1.00
+   spec_diurnal_clrtocld(1:32,iaer ,icld) = 1.00  !HG-20261223
 
-   where( sg%sfc_spectral_alb(1:18, iaer, 0 ) .ne. 0 ) &
-   spec_diurnal_clrtocld(1:18,iaer,icld) = sg%sfc_spectral_alb(1:18,iaer,icld) / sg%sfc_spectral_alb(1:18,iaer,0)
-  
+   !where( sg%sfc_spectral_alb(1:18, iaer, 0 ) .ne. 0 ) &
+   !spec_diurnal_clrtocld(1:18,iaer,icld) = sg%sfc_spectral_alb(1:18,iaer,icld) / sg%sfc_spectral_alb(1:18,iaer,0)
+   where( sg%sfc_spectral_alb(1:32, iaer, 0 ) .ne. 0 ) &
+   spec_diurnal_clrtocld(1:32,iaer,icld) = sg%sfc_spectral_alb(1:32,iaer,icld) / sg%sfc_spectral_alb(1:32,iaer,0)
+!HG-20261223
+   
 !   print'(a8,2I4,18f7.3)', 'CldUnA',iaer,icld,sg%sfc_spectral_alb(1:18,  iaer, icld )
 !   print'(a4,18f7.3)', 'RAT',spec_diurnal_clrtocld(1:18,iaer,icld)
 
@@ -1153,7 +1172,8 @@ ENDIF  !..............................................
  enddo CldCond
 
 
-prsrat(1:18) = sg%sfc_spectral_alb(1:18, 2, 0 )/ sg%sfc_spectral_alb(1:18, 1, 0 ) 
+!prsrat(1:18) = sg%sfc_spectral_alb(1:18, 2, 0 )/ sg%sfc_spectral_alb(1:18, 1, 0 ) 
+prsrat(1:32) = sg%sfc_spectral_alb(1:32, 2, 0 )/ sg%sfc_spectral_alb(1:32, 1, 0 )   !HG-20261223
 !print*,'PRSRAT',prsrat
 
 
@@ -1170,14 +1190,24 @@ IF ( sg%bba_untuned >= 0 .AND. sg%bba_untuned <= 1.0 .AND.  &
 
 !    print*,'BBNORMRATIO',BBNORMRATIO
 
-    sg%sfc_spectral_alb(1:18, 1, 0 )  =  &
-    sg%sfc_spectral_alb(1:18, 1, 0 ) *  BBNORMRATIO !! Normalize CLEAR-SKY  W/Aerosol
+    !HG-20261223 18-->32
+!    sg%sfc_spectral_alb(1:18, 1, 0 )  =  &
+!    sg%sfc_spectral_alb(1:18, 1, 0 ) *  BBNORMRATIO !! Normalize CLEAR-SKY  W/Aerosol
+!
+!    sg%sfc_spectral_alb(1:18, 2, 0 )  =  &
+!    sg%sfc_spectral_alb(1:18, 1, 0 ) * prsrat(1:18)   !! Normalize Pristne-Sky based on Clear-Sky
+!    
+!    WHERE ( sg%sfc_spectral_alb(1:18, 1:2, 0 ) > 1.0 ) sg%sfc_spectral_alb(1:18, 1:2, 0 ) = 1.0
+!    WHERE ( sg%sfc_spectral_alb(1:18, 1:2, 0 ) < 0.0 ) sg%sfc_spectral_alb(1:18, 1:2, 0 ) = 0.0
 
-    sg%sfc_spectral_alb(1:18, 2, 0 )  =  &
-    sg%sfc_spectral_alb(1:18, 1, 0 ) * prsrat(1:18)   !! Normalize Pristne-Sky based on Clear-Sky
+    sg%sfc_spectral_alb(1:32, 1, 0 )  =  &
+    sg%sfc_spectral_alb(1:32, 1, 0 ) *  BBNORMRATIO !! Normalize CLEAR-SKY  W/Aerosol
+
+    sg%sfc_spectral_alb(1:32, 2, 0 )  =  &
+    sg%sfc_spectral_alb(1:32, 1, 0 ) * prsrat(1:32)   !! Normalize Pristne-Sky based on Clear-Sky
     
-    WHERE ( sg%sfc_spectral_alb(1:18, 1:2, 0 ) > 1.0 ) sg%sfc_spectral_alb(1:18, 1:2, 0 ) = 1.0
-    WHERE ( sg%sfc_spectral_alb(1:18, 1:2, 0 ) < 0.0 ) sg%sfc_spectral_alb(1:18, 1:2, 0 ) = 0.0
+    WHERE ( sg%sfc_spectral_alb(1:32, 1:2, 0 ) > 1.0 ) sg%sfc_spectral_alb(1:32, 1:2, 0 ) = 1.0
+    WHERE ( sg%sfc_spectral_alb(1:32, 1:2, 0 ) < 0.0 ) sg%sfc_spectral_alb(1:32, 1:2, 0 ) = 0.0
     
 
 !albratio(1:2) = sg%bba_untuned / sg%bbainit_grid(1:2)
@@ -1201,8 +1231,8 @@ IF ( sg%bba_untuned >= 0 .AND. sg%bba_untuned <= 1.0 .AND.  &
     CldCond2: do icld   = 1,maxcld !!! FOR CONDITIONS WITH CLOUD ONLY Move Clear / Pristine  to Cloudy Diffuse Angle
       if ( sg%cldfrac(icld) == 0.0 ) cycle 
       AerCond2: do iaer =1,2 ! 1=WithAot  2=NOAOT
-      sg%sfc_spectral_alb(1:18, iaer, icld)  =  &
-      sg%sfc_spectral_alb(1:18, iaer, 0 ) *  spec_diurnal_clrtocld(1:18,iaer,icld) !Move according to Diurnal Model
+      sg%sfc_spectral_alb(1:32, iaer, icld)  =  &     !!HG-20261223, 1:18 --> 1:32
+      sg%sfc_spectral_alb(1:32, iaer, 0 ) *  spec_diurnal_clrtocld(1:32,iaer,icld) !Move according to Diurnal Model
 !      print'(a8,2i4,18f6.3)', 'CldAdj',iaer,icld,sg%sfc_spectral_alb(1:18,  iaer, icld )
       enddo AerCond2
     enddo CldCond2
