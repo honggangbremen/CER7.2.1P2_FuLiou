@@ -1,7 +1,7 @@
 Module SWDNWGTS
 USE generic_lut,ONLY : LT_TYPE,lut_guts,lut_init
  IMPLICIT NONE
-integer, parameter :: nband=18, npw=4,nsid=4,nu0=3,ntau=5
+integer, parameter :: nband=18, npw=4,nsid=4,nu0=3,ntau=5  !!HG-20261224 18-->32
 
 logical,save :: inital_wgt18
 data inital_wgt18 /.true./
@@ -16,6 +16,8 @@ type wgt18_type
 end type  wgt18_type 
 
 TYPE (wgt18_type) wgt18
+
+REAL, SAVE :: wgt32_wgt(32) = 0.0   !!HG-20261224
 
 integer*2 ISWDN_TBL(nband,npw,nsid,nu0,ntau),ITABLE( nband*npw*nsid*nu0*ntau )
 EQUIVALENCE ( ISWDN_TBL , ITABLE)
@@ -309,6 +311,11 @@ subroutine get_swdnwgts
 
   if (inital_wgt18) call set_up_swdnwgts  !Hg-20261214
 
+  ! Temporary diagnostics, HG-20261224
+!write(*,*) 'inital_wgt18 = ', inital_wgt18  
+!write(*,*) 'SIZE(wgt18%wgt) = ', size(wgt18%wgt)
+!write(*,*) 'SIZE(spec_data%SWDN,1) = ', size(spec_data%SWDN,1)
+  
   pw_val = exp(wgt18%lnpw)
   mu_val = wgt18%u0
 
@@ -332,11 +339,11 @@ subroutine get_swdnwgts
   w10 = wp * (1.0 - wm)
   w11 = wp * wm
 
-  wgt18%wgt = 0.0
-  nband_out = min(size(wgt18%wgt), size(spec_data%SWDN, dim=1))
-
+  wgt32_wgt = 0.0
+  nband_out=32
+  
   do ib = 1, nband_out
-    wgt18%wgt(ib) = w00 * spec_data%SWDN(ib, ip0, isfc, im0) + &
+    wgt32_wgt(ib) = w00 * spec_data%SWDN(ib, ip0, isfc, im0) + &
                      w01 * spec_data%SWDN(ib, ip0, isfc, im1) + &
                      w10 * spec_data%SWDN(ib, ip1, isfc, im0) + &
                      w11 * spec_data%SWDN(ib, ip1, isfc, im1)

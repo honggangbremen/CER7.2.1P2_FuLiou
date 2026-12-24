@@ -507,7 +507,7 @@ EXTENDED_SCENE_AVG: DO k=1,maxast
     !jlut%specalb(1:18) = msa%fu18(1:18)
     IF ( land_frac > 0.90 )  sg%spec_source_flag = 0 !MCD43C1
  ELSE
-    call syn_land_spec18 (k, jlut%u0, sg%pw, log(jlut%tau),  jlut%specalb(1:18), bbalb1) 
+    call syn_land_spec18 (k, jlut%u0, sg%pw, log(jlut%tau),  jlut%specalb(1:32), bbalb1)  !HG-20261223 1:18 --> 1:32 
     IF ( land_frac > 0.90 ) sg%spec_source_flag = 2 
  ENDIF
 

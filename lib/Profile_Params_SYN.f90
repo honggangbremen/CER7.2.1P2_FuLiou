@@ -154,7 +154,7 @@ MODULE Profile_Params
       REAL,    PARAMETER :: Delta_CldPro = 2.0
       REAL,    PARAMETER :: InitHt = 1100.0
       INTEGER, PARAMETER :: Num_BndSfcEm = 12
-      INTEGER, PARAMETER :: Num_BndSA = 18    !!!! 15 Ed2 to Ed3 Fu
+      INTEGER, PARAMETER :: Num_BndSA = 32    !!!! 15 Ed2 to Ed3 Fu  !! HG-20261223 18--> 32
       INTEGER, PARAMETER :: Num_SfcTyp = 8
 !
 ! ****************************

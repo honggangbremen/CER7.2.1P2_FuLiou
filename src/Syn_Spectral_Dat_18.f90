@@ -41,7 +41,7 @@ MODULE Syn_Spectral_Dat_18
 !*****************************************************************************
 !
 
-  USE SWDNWGTS,only: get_swdnwgts,wgt18
+  USE SWDNWGTS,only: get_swdnwgts,wgt18, wgt32_wgt  !HG-20261224
    USE FLEX_CONFIGURATION_MODULE, only: spec_data  !HG-20261202
 
 
@@ -49,9 +49,10 @@ MODULE Syn_Spectral_Dat_18
  
  REAL, PARAMETER :: u0_diffuse = 0.602
  
- INTEGER, PARAMETER :: nigbp = 25,nband = 18
+ INTEGER, PARAMETER :: nigbp = 25,nband = 32  !!HG-20261223 18-->32
 
- REAL ,SAVE :: specalbigbp ( nband, nigbp) ! *** Spectral Reflectances
+ !REAL ,SAVE :: specalbigbp ( nband, nigbp) ! *** Spectral Reflectances
+ REAL ,SAVE :: specalbigbp ( 18, nigbp) ! *** Spectral Reflectances   !HG-20261223
 
  REAL, POINTER, SAVE :: emisigbp_ed5(:,:) => NULL()  !HG-20261207
  
@@ -394,12 +395,15 @@ IF (ASSOCIATED(specalbigbp_ed5)) THEN
 !       zenadj(0) = ( 1.0 + d3(0,igbp)) / (1.0 + 2.0*d3(0,igbp)*u0) 
        zenadj(1) = ( 1.0 + d3(1,igbp)) / (1.0 + 2.0*d3(1,igbp)*u0) 
        zenadj(2) = ( 1.0 + d3(2,igbp)) / (1.0 + 2.0*d3(2,igbp)*u0) 
-       salb18( 1:10) = specalbigbp_ed5_test (  1:10, igbp) * zenadj(1) !Vis
-       salb18(11:18) = specalbigbp_ed5_test ( 11:18, igbp) * zenadj(2) !NIR 
+       !salb18( 1:10) = specalbigbp_ed5_test (  1:10, igbp) * zenadj(1) !Vis
+       !salb18(11:18) = specalbigbp_ed5_test ( 11:18, igbp) * zenadj(2) !NIR
+       salb18( 1:14) = specalbigbp_ed5_test (  1:14, igbp) * zenadj(1) !Vis  !HG-20261223
+       salb18(15:32) = specalbigbp_ed5_test ( 15:32, igbp) * zenadj(2) !NIR   !HG-20261223
       ELSE
 !      Z.Wang 2 parameter method 20070807 
        zenadj(0) = wangx(1.0 , igbp, 0.5 ,u0) ! From cos(60) to actual
-       salb18( 1:18) = specalbigbp_ed5_test (  1:18, igbp)* zenadj(0)
+       !salb18( 1:18) = specalbigbp_ed5_test (  1:18, igbp)* zenadj(0)
+       salb18( 1:32) = specalbigbp_ed5_test (  1:32, igbp)* zenadj(0)  !HG-20261223
       ENDIF
 
       WHERE (salb18 > 1.0) salb18 = 1.0
@@ -449,7 +453,7 @@ REAL FUNCTION colorme_to_broadband( igbp,pw,u0,lntau, salb18)
 !
 !
       INTEGER, INTENT(IN) :: igbp
-      REAL,    INTENT(IN) :: pw,u0,lntau,salb18(18)
+      REAL,    INTENT(IN) :: pw,u0,lntau,salb18(32)   !HG-20261223 18-->32
 
 !     CALL swdn_wgts_200601 (u0, pw,igbp,   wgts)
       
@@ -471,8 +475,8 @@ REAL FUNCTION colorme_to_broadband( igbp,pw,u0,lntau, salb18)
 
       CALL get_swdnwgts
  	     
-      colorme_to_broadband = SUM (wgt18%wgt(1:18) * salb18(1:18) )
-
+      !colorme_to_broadband = SUM (wgt18%wgt(1:18) * salb18(1:18) )
+      colorme_to_broadband = SUM (wgt32_wgt(1:32) * salb18(1:32) )  !HG-20261223, 18-->32
 END FUNCTION colorme_to_broadband
 !
 ! - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -

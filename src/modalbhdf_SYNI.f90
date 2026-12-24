@@ -74,7 +74,8 @@ MODULE MODALBHDF_SYNI
   REAL modalb(nwvl)	!Modis Surface Albedo
   INTEGER ngood  ! # good retrievals
   INTEGER istatus  ! 0= 0.05 resolution , 1= 1x1deg resolution
-  REAL fu18(18)  !! Simple conversion to FuLiou 18 bands
+  !REAL fu18(18)  !! Simple conversion to FuLiou 18 bands
+  REAL fu18(32)  !!HG-20261221 to FuLiou 32 solar bands
   LOGICAL :: lutinit =.false.
  END TYPE MSA_TYPE
   
@@ -932,25 +933,49 @@ print_count = 0
 ! 15 = M6
 ! 16 = M7
 ! 17:18= M7
+   !
+   !HG-20261221, change to 32 bands
+! msa%fu18(1:8)= msa%modalb(3)
+!
+! msa%fu18(9)= msa%modalb(4)
+!
+! msa%fu18(10)= msa%modalb(1)
+!
+! msa%fu18(11)= ( msa%modalb(1)+ msa%modalb(2) )*0.5
+!
+! msa%fu18(12)= msa%modalb(2)
+!
+! msa%fu18(13)= ( msa%modalb(2)+ msa%modalb(5) )*0.5
+!
+! msa%fu18(14)= msa%modalb(5)
+!
+! msa%fu18(15)= msa%modalb(6)
+!
+! msa%fu18(16:18)= msa%modalb(7)
 
- msa%fu18(1:8)= msa%modalb(3)
+   
+   !HG-20261221, change to 32 bands
+   
+ msa%fu18(1:10)= msa%modalb(3)
 
- msa%fu18(9)= msa%modalb(4)
+ msa%fu18(11:12)= msa%modalb(4)
 
- msa%fu18(10)= msa%modalb(1)
+ msa%fu18(13:14)= msa%modalb(1)
 
- msa%fu18(11)= ( msa%modalb(1)+ msa%modalb(2) )*0.5
+ msa%fu18(15:17)= ( msa%modalb(1)+ msa%modalb(2) )*0.5
 
- msa%fu18(12)= msa%modalb(2)
+ msa%fu18(18)= msa%modalb(2)
 
- msa%fu18(13)= ( msa%modalb(2)+ msa%modalb(5) )*0.5
+ msa%fu18(19)= ( msa%modalb(2)+ msa%modalb(5) )*0.5
 
- msa%fu18(14)= msa%modalb(5)
+ msa%fu18(20)= msa%modalb(5)
 
- msa%fu18(15)= msa%modalb(6)
+ msa%fu18(21)= msa%modalb(6)
 
- msa%fu18(16:18)= msa%modalb(7)
+ msa%fu18(22:30)= msa%modalb(7)
 
+!31 and 32 bands use IGBP-based
+ 
 
  END SUBROUTINE mod_to_fu18
 !
